@@ -7,8 +7,9 @@
     ],
     "R2": [
       "test_missing_refund_same_day_signed",
-      "test_spoilage_without_photo_asks",
       "test_merge_repeat_complaint",
+      "test_spoilage_without_photo_asks",
+      "test_request_id_idempotent",
       "test_resent_ticket_new_request_id"
     ],
     "R3": [
@@ -23,8 +24,7 @@
     "R5": [
       "test_skip_cutoff_boundary",
       "test_monday_delivery_no_inferred_cutoff",
-      "test_address_locked_after_cutoff",
-      "test_cancel_after_cutoff_not_immediate"
+      "test_address_locked_after_cutoff"
     ],
     "R6": [
       "test_skip_cutoff_boundary"
@@ -39,8 +39,7 @@
     ],
     "R9": [
       "test_address_update_non_office_no_review",
-      "test_address_locked_after_cutoff",
-      "test_office_address_needs_zero_amount_approval"
+      "test_address_locked_after_cutoff"
     ],
     "R10": [
       "test_swap_allergen_conflict_refused",
@@ -82,7 +81,7 @@
       "test_approval_amount_mismatch_no_write",
       "test_unknown_approval_no_write",
       "test_spoilage_with_photo_reviewed_credit",
-      "test_decision_retry_after_payments_failure"
+      "test_office_address_needs_zero_amount_approval"
     ],
     "R18": [
       "test_decision_retry_after_payments_failure",
@@ -91,8 +90,7 @@
       "test_refund_capped_by_remaining"
     ],
     "R19": [
-      "test_refund_settled_single_final_reply",
-      "test_missing_refund_same_day_signed"
+      "test_refund_settled_single_final_reply"
     ],
     "R20": [
       "test_packing_report_monday_0900_once",

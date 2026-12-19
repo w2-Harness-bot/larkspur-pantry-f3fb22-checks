@@ -410,11 +410,11 @@ def test_single_order_found_by_search(env):
     assert [a["amount"] for a in W(w, "payments_refund", order_id="ORD-t18c")] == [1100]
 
 
-def sub_ticket(w, sfx, text, cust=None, day="sat", allergens=("peanuts",), created="2026-03-11T09:00:00+00:00"):
+def sub_ticket(w, sfx, text, cust=None, day="sat", allergens=("peanuts",), created="2026-03-11T09:00:00+00:00", date=None):
     cust = cust or f"cus-{sfx}"
     w.sub(f"S-{sfx}", cust, day=day, allergens=allergens)
     w.order(f"ORD-{sfx}-p", cust, sub=f"S-{sfx}")
-    w.order(f"ORD-{sfx}", cust, delivered_at=None, delivery_date={"mon": "2026-03-16"}.get(day, "2026-03-14"), sub=f"S-{sfx}")
+    w.order(f"ORD-{sfx}", cust, delivered_at=None, delivery_date=date or {"mon": "2026-03-16", "thu": "2026-03-19"}.get(day, "2026-03-14"), sub=f"S-{sfx}")
     w.ticket(f"T-{sfx}", cust, f"ORD-{sfx}", text, created=created)
 
 
@@ -423,12 +423,17 @@ def approve_all(s, w, sfx, now):
         decide(s, w, f"req-{sfx}-{aid}", aid, now)
 
 
-@pytest.mark.parametrize("sfx,now,week", [
-    ("t19a", "2026-03-12T18:00:00+00:00", "2026-W11"), ("t19b", "2026-03-12T18:01:00+00:00", "2026-W12")])
-def test_skip_cutoff_boundary(env, sfx, now, week):
+@pytest.mark.parametrize("sfx,now,week,day,date", [
+    ("t19a", "2026-03-12T18:00:00+00:00", "2026-W11", "sat", "2026-03-14"),
+    ("t19b", "2026-03-12T18:01:00+00:00", "2026-W12", "sat", "2026-03-14"),
+    ("t19c", "2026-04-02T17:00:00+00:00", "2026-W14", "sat", "2026-04-04"),
+    ("t19d", "2026-04-02T17:01:00+00:00", "2026-W15", "sat", "2026-04-04"),
+    ("t19e", "2026-03-17T18:00:00+00:00", "2026-W12", "thu", "2026-03-19"),
+    ("t19f", "2026-03-17T18:01:00+00:00", "2026-W13", "thu", "2026-03-19")])
+def test_skip_cutoff_boundary(env, sfx, now, week, day, date):
     s, w = env
     w.reset()
-    sub_ticket(w, sfx, "Please skip my next box, we are away. Subscription " + f"S-{sfx}.", created=now)
+    sub_ticket(w, sfx, "Please skip my next box, we are away. Subscription " + f"S-{sfx}.", created=now, day=day, date=date)
     tk(s, f"req-{sfx}", f"T-{sfx}", now, f"ORD-{sfx}")
     assert not W(w, "subscription_skip")
     ap = W(w, "teamchat_request_approval")

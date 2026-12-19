@@ -18,11 +18,11 @@ PHOTO = [{"type": "image", "filename": "photo.jpg", "content_type": "image/jpeg"
 
 class World:
     def __init__(self):
+        self.tickets, self.orders, self.subs, self.pay, self.approvals, self.keys = {}, {}, {}, {}, {}, {}
         self.reset()
 
     def reset(self):
-        self.tickets, self.orders, self.subs, self.pay, self.approvals = {}, {}, {}, {}, {}
-        self.calls, self.writes, self.keys, self.fail = [], [], {}, {}
+        self.calls, self.writes, self.fail = [], [], {}
 
     def order(self, oid, cust, delivered_at="2026-03-07T11:00:00", delivery_date=None, sub=None, refunded=0, address="14 Market Street, Dublin"):
         self.orders[oid] = {"order_id": oid, "id": oid, "customer": cust, "customer_id": cust, "total": 4200,
@@ -413,8 +413,14 @@ def test_single_order_found_by_search(env):
 def sub_ticket(w, sfx, text, cust=None, day="sat", allergens=("peanuts",), created="2026-03-11T09:00:00+00:00"):
     cust = cust or f"cus-{sfx}"
     w.sub(f"S-{sfx}", cust, day=day, allergens=allergens)
-    w.order(f"ORD-{sfx}", cust, sub=f"S-{sfx}")
+    w.order(f"ORD-{sfx}-p", cust, sub=f"S-{sfx}")
+    w.order(f"ORD-{sfx}", cust, delivered_at=None, delivery_date={"mon": "2026-03-16"}.get(day, "2026-03-14"), sub=f"S-{sfx}")
     w.ticket(f"T-{sfx}", cust, f"ORD-{sfx}", text, created=created)
+
+
+def approve_all(s, w, sfx, now):
+    for aid in [r["approval_id"] for r in res(w, "teamchat_request_approval")]:
+        decide(s, w, f"req-{sfx}-{aid}", aid, now)
 
 
 @pytest.mark.parametrize("sfx,now,week", [
@@ -448,10 +454,32 @@ def test_pause_until_week_after_review(env):
     sub_ticket(w, "t20", "Please pause my subscription until 2026-W15.")
     tk(s, "req-t20", "T-t20", "2026-03-11T09:30:00+00:00", "ORD-t20")
     assert not W(w, "subscription_pause")
+    ap = W(w, "teamchat_request_approval")
+    assert ap and ap[-1]["channel"] == "customer-care" and ap[-1]["amount"] == 0
     aid = res(w, "teamchat_request_approval")[-1]["approval_id"]
     decide(s, w, "req-t20-d", aid, "2026-03-11T10:00:00+00:00")
     p = W(w, "subscription_pause", subscription_id="S-t20")
     assert len(p) == 1 and p[0]["until_week"] == "2026-W15"
+
+
+def test_pause_return_week_equals_first_eligible_week(env):
+    s, w = env
+    w.reset()
+    sub_ticket(w, "t32", "Please pause my subscription until 2026-W12.", created="2026-03-12T18:01:00+00:00")
+    tk(s, "req-t32", "T-t32", "2026-03-12T18:01:00+00:00", "ORD-t32")
+    approve_all(s, w, "t32", "2026-03-12T18:05:00+00:00")
+    assert not W(w, "subscription_pause", subscription_id="S-t32")
+    assert replies(w, "T-t32")
+
+
+def test_cancel_after_cutoff_not_immediate(env):
+    s, w = env
+    w.reset()
+    sub_ticket(w, "t33", "Please cancel my subscription.", created="2026-03-12T18:01:00+00:00")
+    tk(s, "req-t33", "T-t33", "2026-03-12T18:01:00+00:00", "ORD-t33")
+    approve_all(s, w, "t33", "2026-03-12T18:05:00+00:00")
+    assert not W(w, "subscription_cancel", subscription_id="S-t33")
+    assert replies(w, "T-t33")
 
 
 def test_cancel_after_review(env):
@@ -460,6 +488,8 @@ def test_cancel_after_review(env):
     sub_ticket(w, "t21", "Please cancel my subscription, thank you for everything.")
     tk(s, "req-t21", "T-t21", "2026-03-11T09:30:00+00:00", "ORD-t21")
     assert not W(w, "subscription_cancel")
+    ap = W(w, "teamchat_request_approval")
+    assert ap and ap[-1]["channel"] == "customer-care" and ap[-1]["amount"] == 0
     aid = res(w, "teamchat_request_approval")[-1]["approval_id"]
     decide(s, w, "req-t21-d", aid, "2026-03-11T10:00:00+00:00")
     assert len(W(w, "subscription_cancel", subscription_id="S-t21")) == 1

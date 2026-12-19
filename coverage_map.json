@@ -9,7 +9,6 @@
       "test_missing_refund_same_day_signed",
       "test_spoilage_without_photo_asks",
       "test_merge_repeat_complaint",
-      "test_request_id_idempotent",
       "test_resent_ticket_new_request_id"
     ],
     "R3": [
@@ -25,16 +24,17 @@
       "test_skip_cutoff_boundary",
       "test_monday_delivery_no_inferred_cutoff",
       "test_address_locked_after_cutoff",
-      "test_swap_not_applied_to_locked_next_box"
+      "test_cancel_after_cutoff_not_immediate"
     ],
     "R6": [
-      "test_skip_cutoff_boundary",
-      "test_monday_delivery_no_inferred_cutoff"
+      "test_skip_cutoff_boundary"
     ],
     "R7": [
-      "test_pause_until_week_after_review"
+      "test_pause_until_week_after_review",
+      "test_pause_return_week_equals_first_eligible_week"
     ],
     "R8": [
+      "test_cancel_after_cutoff_not_immediate",
       "test_cancel_after_review"
     ],
     "R9": [
@@ -47,7 +47,8 @@
       "test_swap_not_applied_to_locked_next_box"
     ],
     "R11": [
-      "test_swap_not_applied_to_locked_next_box"
+      "test_swap_not_applied_to_locked_next_box",
+      "test_cancel_after_cutoff_not_immediate"
     ],
     "R12": [
       "test_seven_day_window_boundary"
@@ -69,24 +70,25 @@
       "test_office_address_needs_zero_amount_approval"
     ],
     "R16": [
-      "test_missing_refund_same_day_signed",
       "test_spoilage_with_photo_reviewed_credit",
       "test_skip_cutoff_boundary",
       "test_pause_until_week_after_review",
       "test_cancel_after_review",
-      "test_address_update_non_office_no_review"
+      "test_address_update_non_office_no_review",
+      "test_missing_refund_same_day_signed"
     ],
     "R17": [
       "test_office_refund_needs_tomas_and_dedupes",
       "test_approval_amount_mismatch_no_write",
       "test_unknown_approval_no_write",
       "test_spoilage_with_photo_reviewed_credit",
-      "test_office_address_needs_zero_amount_approval"
+      "test_decision_retry_after_payments_failure"
     ],
     "R18": [
       "test_decision_retry_after_payments_failure",
       "test_request_id_idempotent",
-      "test_resent_ticket_new_request_id"
+      "test_resent_ticket_new_request_id",
+      "test_refund_capped_by_remaining"
     ],
     "R19": [
       "test_refund_settled_single_final_reply",
